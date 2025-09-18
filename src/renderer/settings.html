@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Server Settings</title>
+  <style>
+    body {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: #36454F;
+      color: #333;
+      margin: 0;
+      padding: 30px;
+      height: 100vh;
+      box-sizing: border-box;
+      overflow-y: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .settings-container {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      width: 450px;
+      max-height: calc(100vh - 50px);
+      min-height: 550px;
+      padding: 0 20px 35px;
+      background: #02685e;
+      border-radius: 1.5rem;
+      box-shadow: 0 20px 60px 0 rgba(62, 168, 104, 0.15), 0 8px 32px 0 rgba(0, 0, 0, 0.1);
+      border: 2px solid rgba(62, 168, 104, 0.1);
+      backdrop-filter: blur(20px);
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 25px;
+      font-weight: 550;
+      margin: -2px -22px;
+      color: white;
+      padding: 18px 20px;
+      background: #3a8f87;
+      /*box-shadow: 0 4px 20px rgba(10, 137, 242, 0.3);*/
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+      letter-spacing: 0.5px;
+      border-radius: 1.5rem 1.5rem 0 0;
+    }
+    
+    .form-group {
+      margin-bottom: 0;
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+      gap: 2rem;
+      margin-bottom: 1rem;
+      margin-top: 1rem;
+    }
+    
+    label {
+      display: block;
+      margin-bottom: 0.75rem;
+      font-weight: 550;
+      color: white;
+      font-size: 1.1rem;
+    }
+    
+    select {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border-radius: 0.75rem;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(248, 249, 250, 0.9) 100%);
+      color: #333;
+      border: 1px solid #4db6ac ;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 12px rgba(62, 168, 104, 0.1);
+    }
+    
+    select:focus {
+      outline: none;
+      transform: translateY(-1px);
+    }
+    
+    .button-group {
+      display: flex;
+      justify-content: center;
+      gap: 4rem;
+      margin-top: 0;
+    }
+    
+    button {
+      padding: 0.75rem 2rem;
+      border-radius: 0.75rem;
+      font-size: 1rem;
+      font-weight: 550;
+      cursor: pointer;
+      border: none;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    button#validateButton {
+      background: linear-gradient(135deg, #00897b 0%, #4db6ac 100%);
+      color: white;
+      box-shadow: 0 8px 25px -5px rgba(62, 168, 104, 0.4);
+    }
+    
+    button#validateButton::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: left 0.5s;
+    }
+    
+    button#validateButton:hover::before {
+      left: 100%;
+    }
+    
+    button#validateButton:hover {
+      background: linear-gradient(135deg, #41caaf 0%, #00897b 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 35px -5px rgba(62, 168, 104, 0.5);
+    }
+    
+    button#cancelButton {
+      background: linear-gradient(135deg, #657489 0%, #9abae5 100%);
+      color: white;
+      box-shadow: 0 4px 15px -3px rgba(108, 117, 125, 0.3);
+    }
+
+    button#cancelButton::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: left 0.5s;
+    }
+
+    button#cancelButton:hover::before {
+      left: 100%;
+    }
+    
+    button#cancelButton:hover {
+      background: linear-gradient(135deg, #9abae5 0%, #4b5563 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px -5px rgba(108, 117, 125, 0.4);
+    }
+    
+    /* Style for sliders */
+    .slider {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 4px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(248, 249, 250, 0.9) 100%);
+      outline: none;
+      margin-top: 1rem;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+    
+    .slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #00897b 0%, #4db6ac 100%);
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .slider::-webkit-slider-thumb:hover {
+      transform: scale(1.1);
+      background: linear-gradient(135deg, #4db6ac 0%, #00897b 100%);
+    }
+
+  </style>
+</head>
+<body>
+  <div class="settings-container">
+    <h1>Server Settings</h1>
+    
+    <div class="settings-grid">
+      <div class="form-group">
+        <label for="serverOption">Select a Server:</label>
+        <select name="serverOption" id="serverOption">
+          <option value="north-america">North America/USA</option>
+          <option value="south-america">South America</option>
+          <option value="africa">Africa</option>
+          <option value="europe">Europe</option>
+          <option value="asia">Asia</option>
+          <option value="australia">Australia</option>
+        </select>
+      </div>
+      
+      <div class="form-group">
+        <label for="resolutionOption">Video Resolution:</label>
+        <select name="resolutionOption" id="resolutionOption">
+          <option value="480p">480p</option>
+          <option value="720p">720p</option>
+          <option value="1080p">1080p</option>
+          <option value="4k">4K</option>
+        </select>
+      </div>
+    </div>
+    
+    <div class="settings-grid">
+      <div class="form-group">
+        <label for="hostBitrateSlider">Host Bitrate (Mbps): <span id="hostBitrateValue">5</span></label>
+        <input type="range" id="hostBitrateSlider" name="hostBitrateSlider" 
+               min="0.2" max="15" step="0.1" value="5" class="slider">
+      </div>
+      
+      <div class="form-group">
+        <label for="playerBitrateSlider">Player Bitrate (Mbps): <span id="playerBitrateValue">0.5</span></label>
+        <input type="range" id="playerBitrateSlider" name="playerBitrateSlider" 
+               min="0.2" max="15" step="0.1" value="0.5" class="slider">
+      </div>
+    </div>
+    
+    <div class="button-group">
+      <button id="cancelButton">Cancel</button>
+      <button id="validateButton">Validate</button>
+    </div>
+  </div>
+  
+  <script>
+    // Handle real-time updates of slider values
+    document.getElementById("hostBitrateSlider").addEventListener("input", function() {
+      document.getElementById("hostBitrateValue").textContent = this.value;
+    });
+    
+    document.getElementById("playerBitrateSlider").addEventListener("input", function() {
+      document.getElementById("playerBitrateValue").textContent = this.value;
+    });
+    
+    // Load current settings
+    document.addEventListener('DOMContentLoaded', function() {
+      try {
+        const savedSettings = localStorage.getItem("BetterXcloud");
+        if (savedSettings) {
+          const settings = JSON.parse(savedSettings);
+          // Set selected value in server dropdown
+          if (settings["server.region"]) {
+            const regionMap = {
+              "USACentral": "north-america",
+              "SouthAmerica": "south-america", 
+              "Africa": "africa",
+              "Europe": "europe",
+              "Asia": "asia",
+              "Australia": "australia"
+            };
+            document.getElementById("serverOption").value = regionMap[settings["server.region"]] || "north-america";
+          } else {
+            document.getElementById("serverOption").value = "north-america";
+          }
+          
+          // Set selected value in resolution dropdown
+          if (settings["stream.video.resolution"]) {
+            document.getElementById("resolutionOption").value = settings["stream.video.resolution"];
+          }
+          
+          // Set bitrate slider values
+          if (settings["host.bitrate"]) {
+            const hostBitrateMbps = settings["host.bitrate"] / 1000000;
+            document.getElementById("hostBitrateSlider").value = hostBitrateMbps;
+            document.getElementById("hostBitrateValue").textContent = hostBitrateMbps;
+          }
+          
+          if (settings["player.bitrate"]) {
+            const playerBitrateMbps = settings["player.bitrate"] / 1000000;
+            document.getElementById("playerBitrateSlider").value = playerBitrateMbps;
+            document.getElementById("playerBitrateValue").textContent = playerBitrateMbps;
+          }
+        }
+      } catch (error) {
+        console.error("Error loading settings:", error);
+      }
+    });
+    
+    // Function to inject settings
+    function injectBetterXcloudSettings(settings) {
+      try {
+        console.log("Injecting BetterXcloud settings:", settings);
+        localStorage.setItem("BetterXcloud", JSON.stringify(settings));
+        console.log("Settings saved successfully in localStorage");
+        
+        // Close window using Electron API instead of window.location.href
+        if (window.electronAPI && window.electronAPI.closeWindow) {
+          console.log("Closing window via electronAPI.closeWindow");
+          window.electronAPI.closeWindow();
+        } else {
+          console.log("Attempting to close window with window.close()");
+          window.close();
+        }
+      } catch (error) {
+        console.error("Error injecting BetterXcloud settings:", error);
+      }
+    }
+    
+    // Handle Validate button click
+    document.getElementById("validateButton").addEventListener("click", function () {
+      console.log("Validate button clicked");
+      // Get selected value for server
+      var selectedServer = document.querySelector('select[name="serverOption"]').value;
+      console.log("Selected server option:", selectedServer);
+      
+      // Get selected value for resolution
+      var selectedResolution = document.querySelector('select[name="resolutionOption"]').value;
+      console.log("Selected resolution option:", selectedResolution);
+      
+      // Get slider values for bitrate
+      var hostBitrate = parseFloat(document.getElementById("hostBitrateSlider").value) * 1000000;
+      var playerBitrate = parseFloat(document.getElementById("playerBitrateSlider").value) * 1000000;
+      console.log("Host bitrate:", hostBitrate, "bps");
+      console.log("Player bitrate:", playerBitrate, "bps");
+      
+      var settings;
+      
+      // Map selected server to appropriate region settings
+      const serverRegionMap = {
+        "north-america": {
+          "server.bypassRestriction": "usa",
+          "server.region": "USACentral"
+        },
+        "south-america": {
+          "server.bypassRestriction": "on",
+          "server.region": "SouthAmerica"
+        },
+        "africa": {
+          "server.bypassRestriction": "on",
+          "server.region": "Africa"
+        },
+        "europe": {
+          "server.bypassRestriction": "on",
+          "server.region": "Europe"
+        },
+        "asia": {
+          "server.bypassRestriction": "on",
+          "server.region": "Asia"
+        },
+        "australia": {
+          "server.bypassRestriction": "on",
+          "server.region": "Australia"
+        }
+      };
+      
+      settings = serverRegionMap[selectedServer] || serverRegionMap["north-america"];
+      
+      // Add resolution to settings
+      settings["stream.video.resolution"] = selectedResolution;
+      
+      // Add bitrate values to settings
+      settings["host.bitrate"] = hostBitrate;
+      settings["player.bitrate"] = playerBitrate;
+      
+      console.log("Prepared settings:", settings);
+      // Inject settings and close window
+      injectBetterXcloudSettings(settings);
+    });
+    
+    // Handle Cancel button click
+    document.getElementById("cancelButton").addEventListener("click", function() {
+      console.log("Cancel button clicked");
+      // Simply close window without saving
+      if (window.electronAPI && window.electronAPI.closeWindow) {
+        console.log("Closing window via electronAPI.closeWindow");
+        window.electronAPI.closeWindow();
+      } else {
+        console.log("Attempting to close window with window.close()");
+        window.close();
+      }
+    });
+  </script>
+</body>
+</html> 

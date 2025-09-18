@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Macro Panel</title>
+    <style>
+      :root {
+        --primary: #4db6ac;
+        --primary-dark: #00897b;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: #36454F;
+        color: #333;
+        margin: 0;
+        padding: 30px;
+        min-height: 100vh;
+        box-sizing: border-box;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      html {
+        height: 100%;
+        overflow-y: auto;
+      }
+
+      h1 {
+        text-align: center;
+        font-size: 25px;
+        font-weight: 550;
+        margin: -2px -22px;
+        color: white;
+        padding: 18px 20px;
+        background: #3a8f87;
+        /*box-shadow: 0 4px 20px rgba(10, 137, 242, 0.3);*/
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+        letter-spacing: 0.5px;
+        border-radius: 1.5rem 1.5rem 0 0;
+      }
+
+      .macro-container {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        width: 450px;
+        padding: 0 20px 30px;
+        background: #02685e;
+        border-radius: 1.5rem;
+        box-shadow: 0 20px 60px 0 rgba(62, 168, 104, 0.15), 0 8px 32px 0 rgba(0, 0, 0, 0.1);
+        border: 2px solid rgba(62, 168, 104, 0.1);
+        backdrop-filter: blur(20px);
+        overflow: visible;
+      }
+
+      .game-mode-indicator {
+        text-align: center;
+        font-size: 20px;
+        font-weight: 550;
+        margin: 0;
+        color: white;
+        padding: 0 20px;
+      }
+
+
+
+      .macro-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #00897b 0%, #4db6ac 100%);
+        border: 1px solid #4db6ac;
+        color: white;
+        padding: 15px;
+        border-radius: 1rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        min-height: 80px;
+        text-align: center;
+        box-shadow: 0 4px 12px rgba(10, 137, 242, 0.1);
+        position: relative;
+        overflow: hidden;
+        font-size: 1.5rem;
+      }
+
+      .macro-btn::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+        transition: left 0.5s;
+      }
+
+      .macro-btn:hover::before {
+        left: 100%;
+      }
+
+      .macro-btn:hover {
+        background: linear-gradient(135deg, #41caaf 0%, #00897b 100%);
+        transform: translateY(-3px);
+        box-shadow: 0 12px 35px -5px #00897b ;
+      }
+
+      .macro-btn:active {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 20px -5px rgba(62,168,104,0.4);
+      }
+
+      .macro-name {
+        font-weight: 550;
+        font-size: 18px;
+        margin-bottom: 5px;
+      }
+
+      .macro-shortcut {
+        font-size: 13px;
+        font-weight: 500;
+        opacity: 0.8;
+        background: rgba(10, 137, 242, 0.1);
+        padding: 4px 8px;
+        border-radius: 0.5rem;
+        margin: 5px 0;
+      }
+
+      .macro-description {
+        font-size: 12px;
+        margin-top: 5px;
+        opacity: 0.8;
+        line-height: 1.4;
+      }
+
+      /* Enhanced Anti-AFK System Styles */
+      .anti-afk-section {
+        margin-top: 0;
+        padding: 25px 25px 35px;
+        background: linear-gradient(135deg, #22978c 0%, #45afa5 65%, #00897b 100%);
+        border-radius: 1rem;
+      }
+
+      .section-title {
+        font-size: 20px;
+        font-weight: 550;
+        color: white;
+        margin: 0 0 25px 0;
+        text-align: center;
+      }
+
+      .anti-afk-controls {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .control-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        padding-right: 10px;
+      }
+
+      .anti-afk-btn {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: linear-gradient(135deg, #00695c 0%, #4db6ac 100%);
+        color: white;
+        border: none;
+        padding: 12px 20px;
+        border-radius: 0.75rem;
+        cursor: pointer;
+        font-size: 16px;
+        font-weight: 550;
+        transition: all 0.3s ease;
+        /*box-shadow: 0 4px 12px rgba(255, 111, 0, 0.3);*/
+      }
+
+      .anti-afk-btn:hover {
+        background: linear-gradient(135deg, #4db6ac 0%, #00695c 100%);
+        transform: translateY(-2px);
+        /*box-shadow: 0 6px 20px rgba(255, 111, 0, 0.4);*/
+      }
+
+      .anti-afk-btn.active {
+        background: linear-gradient(135deg, #3a8c84 0%, #4db6ac 100%);
+        box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
+      }
+
+      .anti-afk-btn.active:hover {
+        background: linear-gradient(135deg, #4db6ac 0%, #3a8c84 100%);
+        box-shadow: 0 6px 20px rgba(76, 175, 80, 0.4);
+      }
+
+      .status-indicator {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: white;
+        font-size: 14px;
+        font-weight: 500;
+      }
+
+      .status-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: white;
+        transition: background 0.3s ease;
+      }
+
+      .status-indicator.active .status-dot {
+        background: #56fd5c;
+        box-shadow: 0 0 10px rgba(76, 175, 80, 0.5);
+      }
+
+      .config-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+      }
+
+      .config-item {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+
+      .config-item label {
+        font-size: 14px;
+        font-weight: 500;
+        color: white;
+      }
+
+      .slider-container {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .slider-container input[type="range"] {
+        flex: 1;
+        height: 6px;
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(248, 249, 250, 0.9) 100%);
+        border-radius: 3px;
+        outline: none;
+        -webkit-appearance: none;
+        appearance: none;
+      }
+
+      .slider-container input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #00695c 0%, #43afa4 100%);
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: none;
+      }
+
+      .slider-container input[type="range"]::-webkit-slider-thumb:hover {
+        transform: scale(1.1);
+        background: linear-gradient(135deg, #43afa4 0%, #00695c 100%);
+      }
+
+      /* Edge/IE - Thumb */
+      .slider-container input[type="range"]::-ms-thumb {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #00897b 0%, #4db6ac 100%);
+        cursor: pointer;
+        border: none;
+      }
+
+      .slider-container span {
+        font-size: 13px;
+        font-weight: 500;
+        background: white;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        min-width: 60px;
+      }
+
+      .config-item select {
+        padding: 8px 12px;
+        border: 1px solid #74dbd1;
+        border-radius: 0.5rem;
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(248, 249, 250, 0.9) 100%);
+        font-size: 14px;
+        outline: none;
+        transition: border-color 0.3s ease;
+      }
+
+      .config-item select:focus {
+        border-color: #00897b;
+      }
+
+      .action-toggles {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .toggle-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .toggle-item input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        accent-color: #00897b;
+      }
+
+      .toggle-item label {
+        font-size: 14px;
+        font-weight: 500;
+        color: white;
+        cursor: pointer;
+      }
+
+      .stats-display {
+        display: flex;
+        justify-content: space-around;
+        padding: 15px;
+        background: linear-gradient(135deg, #00897b 0%, #4db6ac 100%);
+        border-radius: 0.75rem;
+        /*border: 1px solid #6bb7af;*/
+      }
+
+      .stat-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 5px;
+      }
+
+      .stat-label {
+        font-size: 15px;
+        color: white;
+        font-weight: 500;
+      }
+
+      .stat-value {
+        font-size: 15px;
+        font-weight: 500;
+        color: white;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="macro-container">
+      <h1>Macro Panel</h1>
+
+      <div id="game-mode-indicator" class="game-mode-indicator">
+        Loading...
+      </div>
+
+      <!-- Enhanced Anti-AFK System Controls -->
+      <div id="anti-afk-section" class="anti-afk-section">
+        <h2 class="section-title">Enhanced Anti-AFK System</h2>
+
+        <div class="anti-afk-controls">
+          <div class="control-row">
+            <button id="anti-afk-toggle" class="anti-afk-btn">
+              <span class="btn-icon">🚀</span>
+              <span class="btn-text">Start Anti-AFK</span>
+            </button>
+            <div class="status-indicator" id="anti-afk-status">
+              <span class="status-dot"></span>
+              <span class="status-text">Inactive</span>
+            </div>
+          </div>
+
+          <div class="config-grid">
+            <div class="config-item">
+              <label for="frequency-slider">Frequency (ms):</label>
+              <div class="slider-container">
+                <input type="range" id="frequency-slider" min="1" max="10000" value="5000" step="100">
+                <span id="frequency-value">5000ms</span>
+              </div>
+            </div>
+
+            <div class="config-item">
+              <label for="intensity-select">Intensity:</label>
+              <select id="intensity-select">
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="action-toggles">
+            <div class="toggle-item">
+              <input type="checkbox" id="look-toggle" checked>
+              <label for="look-toggle">👀 Look Movements (Mouse)</label>
+            </div>
+            <div class="toggle-item">
+              <input type="checkbox" id="movement-toggle" checked>
+              <label for="movement-toggle">🏃 WASD Movement</label>
+            </div>
+            <div class="toggle-item">
+              <input type="checkbox" id="actions-toggle" checked>
+              <label for="actions-toggle">⚡ Actions (Shoot, Jump, F)</label>
+            </div>
+          </div>
+
+          <div class="stats-display" id="stats-display">
+            <div class="stat-item">
+              <span class="stat-label">Active Views:</span>
+              <span class="stat-value" id="active-views">0</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">Runtime:</span>
+              <span class="stat-value" id="runtime">00:00:00</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        // Get game mode from URL parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        const gameMode = urlParams.get("mode") || "multiplayer";
+
+        // All macro functionality is now consolidated into the Anti-AFK system
+        // No individual macro buttons needed
+        const macrosByMode = {
+          multiplayer: [],
+          cdl: [],
+          warzone: [],
+        };
+
+        // Update game mode indicator
+        const modeNames = {
+          multiplayer: "Multiplayer",
+          cdl: "CDL",
+          warzone: "Warzone",
+        };
+
+        document.getElementById("game-mode-indicator").textContent = `Mode: ${
+          modeNames[gameMode] || gameMode
+        }`;
+
+        // Get macros for this game mode
+        const macros = macrosByMode[gameMode] || [];
+
+        // Since all macro functionality is now consolidated into Anti-AFK,
+        // no individual macro buttons are generated anymore
+        // All functionality is handled by the Anti-AFK button
+
+        // Enhanced Anti-AFK System Controls
+        let antiAfkActive = false;
+        let antiAfkStartTime = null;
+        let runtimeInterval = null;
+
+        // Get DOM elements
+        const antiAfkToggle = document.getElementById('anti-afk-toggle');
+        const antiAfkStatus = document.getElementById('anti-afk-status');
+        const frequencySlider = document.getElementById('frequency-slider');
+        const frequencyValue = document.getElementById('frequency-value');
+        const intensitySelect = document.getElementById('intensity-select');
+        const lookToggle = document.getElementById('look-toggle');
+        const movementToggle = document.getElementById('movement-toggle');
+        const actionsToggle = document.getElementById('actions-toggle');
+        const activeViewsSpan = document.getElementById('active-views');
+        const runtimeSpan = document.getElementById('runtime');
+
+        // Update frequency display
+        frequencySlider.addEventListener('input', (e) => {
+          frequencyValue.textContent = `${e.target.value}ms`;
+        });
+
+        // Anti-AFK toggle button (FIXED: Added debugging and error handling)
+        antiAfkToggle.addEventListener('click', () => {
+          console.log('🔘 Anti-AFK toggle clicked, current state:', antiAfkActive);
+          
+          try {
+            if (antiAfkActive) {
+              console.log('🛑 Stopping Anti-AFK...');
+              stopAntiAfk();
+            } else {
+              console.log('🚀 Starting Anti-AFK...');
+              startAntiAfk();
+            }
+          } catch (error) {
+            console.error('❌ Error in Anti-AFK toggle:', error);
+            alert('Error with Anti-AFK toggle. Check console for details.');
+          }
+        });
+
+        function startAntiAfk() {
+          // FIXED: Add debouncing to prevent multiple rapid calls
+          if (antiAfkToggle.disabled) return;
+          antiAfkToggle.disabled = true;
+          
+          setTimeout(() => {
+            antiAfkToggle.disabled = false;
+          }, 1000); // Re-enable after 1 second
+
+          const config = {
+            frequency: parseInt(frequencySlider.value),
+            intensity: intensitySelect.value,
+            actions: {
+              look: lookToggle.checked,
+              movement: movementToggle.checked,
+              actions: actionsToggle.checked
+            }
+          };
+
+          // Execute all existing macro functions as part of Anti-AFK
+          if (window.macroAPI) {
+            try {
+              // Use setTimeout to make this non-blocking
+              setTimeout(async () => {
+                try {
+                  // Start the enhanced anti-AFK system with all macro functionality
+                  let success = false;
+                  
+                  if (window.macroAPI.startAntiAfk) {
+                    success = await window.macroAPI.startAntiAfk(config);
+                  }
+
+                  // Execute all macro functions based on game mode
+                  if (gameMode === 'multiplayer' || gameMode === 'cdl') {
+                    // Execute Multi-Search (macro1)
+                    if (window.macroAPI.executeMacro) {
+                      await window.macroAPI.executeMacro('macro1', gameMode);
+                      console.log('🔍 Multi-Search macro executed');
+                    }
+                    
+                    // Execute Leave & Next (macro2)
+                    if (window.macroAPI.executeMacro) {
+                      await window.macroAPI.executeMacro('macro2', gameMode);
+                      console.log('⏭️ Leave & Next macro executed');
+                    }
+                    
+                    // Execute Fullscreen (macro3)
+                    if (window.macroAPI.executeMacro) {
+                      await window.macroAPI.executeMacro('macro3', gameMode);
+                      console.log('📺 Fullscreen macro executed');
+                    }
+                    
+                    // Execute Auto Movement (macro4)
+                    if (window.macroAPI.executeMacro) {
+                      await window.macroAPI.executeMacro('macro4', gameMode);
+                      console.log('🔄 Auto Movement macro executed');
+                    }
+                  } else if (gameMode === 'warzone') {
+                    // Execute Auto Drop (macro5)
+                    if (window.macroAPI.executeMacro) {
+                      await window.macroAPI.executeMacro('macro5', gameMode);
+                      console.log('🪂 Auto Drop macro executed');
+                    }
+                    
+                    // Execute AFK Host (macro6)
+                    if (window.macroAPI.executeMacro) {
+                      await window.macroAPI.executeMacro('macro6', gameMode);
+                      console.log('🏠 AFK Host macro executed');
+                    }
+                    
+                    // Execute AFK Player (macro7)
+                    if (window.macroAPI.executeMacro) {
+                      await window.macroAPI.executeMacro('macro7', gameMode);
+                      console.log('👤 AFK Player macro executed');
+                    }
+                    
+                    // Execute AFK Host+Player (macro8)
+                    if (window.macroAPI.executeMacro) {
+                      await window.macroAPI.executeMacro('macro8', gameMode);
+                      console.log('👥 AFK Host+Player macro executed');
+                    }
+                  }
+
+                  // Update UI state
+                  antiAfkActive = true;
+                  antiAfkStartTime = Date.now();
+                  updateAntiAfkUI();
+                  startRuntimeTimer();
+
+                  console.log('🎮 Enhanced Anti-AFK started with all macro functionality for mode:', gameMode);
+                  console.log('🎮 Configuration:', config);
+                  
+                } catch (error) {
+                  console.error('Error starting Anti-AFK with macros:', error);
+                  alert('Error starting Anti-AFK system. Check console for details.');
+                }
+              }, 0);
+            } catch (error) {
+              console.error('Error in startAntiAfk:', error);
+              alert('Error starting Anti-AFK system. Check console for details.');
+            }
+          } else {
+            alert('Macro API not available. Please restart the application.');
+          }
+        }
+
+        function stopAntiAfk() {
+          // Stop the enhanced anti-AFK system
+          if (window.macroAPI && window.macroAPI.stopAntiAfk) {
+            window.macroAPI.stopAntiAfk();
+          }
+          
+          // Stop all macro functions based on game mode
+          if (window.macroAPI && window.macroAPI.executeMacro) {
+            try {
+              if (gameMode === 'multiplayer' || gameMode === 'cdl') {
+                // Stop Auto Movement (macro4) - toggleable macro
+                window.macroAPI.executeMacro('macro4', gameMode);
+                console.log('🔄 Auto Movement macro stopped');
+              } else if (gameMode === 'warzone') {
+                // Stop AFK Host (macro6) - toggleable macro
+                window.macroAPI.executeMacro('macro6', gameMode);
+                console.log('🏠 AFK Host macro stopped');
+                
+                // Stop AFK Player (macro7) - toggleable macro
+                window.macroAPI.executeMacro('macro7', gameMode);
+                console.log('👤 AFK Player macro stopped');
+                
+                // Stop AFK Host+Player (macro8) - toggleable macro
+                window.macroAPI.executeMacro('macro8', gameMode);
+                console.log('👥 AFK Host+Player macro stopped');
+              }
+            } catch (error) {
+              console.error('Error stopping macro functions:', error);
+            }
+          }
+          
+          antiAfkActive = false;
+          antiAfkStartTime = null;
+          updateAntiAfkUI();
+          stopRuntimeTimer();
+          
+          console.log('🛑 Enhanced Anti-AFK and all macro functions stopped');
+        }
+
+        function updateAntiAfkUI() {
+          if (antiAfkActive) {
+            antiAfkToggle.classList.add('active');
+            antiAfkToggle.querySelector('.btn-text').textContent = 'Stop Anti-AFK';
+            antiAfkToggle.querySelector('.btn-icon').textContent = '🛑';
+            antiAfkStatus.classList.add('active');
+            antiAfkStatus.querySelector('.status-text').textContent = 'Active';
+          } else {
+            antiAfkToggle.classList.remove('active');
+            antiAfkToggle.querySelector('.btn-text').textContent = 'Start Anti-AFK';
+            antiAfkToggle.querySelector('.btn-icon').textContent = '🚀';
+            antiAfkStatus.classList.remove('active');
+            antiAfkStatus.querySelector('.status-text').textContent = 'Inactive';
+            runtimeSpan.textContent = '00:00:00';
+          }
+        }
+
+        function startRuntimeTimer() {
+          runtimeInterval = setInterval(() => {
+            if (antiAfkStartTime) {
+              const elapsed = Date.now() - antiAfkStartTime;
+              const hours = Math.floor(elapsed / 3550000);
+              const minutes = Math.floor((elapsed % 3550000) / 55000);
+              const seconds = Math.floor((elapsed % 55000) / 1000);
+              
+              runtimeSpan.textContent = 
+                `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }
+          }, 1000);
+        }
+
+        function stopRuntimeTimer() {
+          if (runtimeInterval) {
+            clearInterval(runtimeInterval);
+            runtimeInterval = null;
+          }
+        }
+
+        // Update active views count periodically (FIXED: Made async to prevent UI blocking)
+        let statusUpdateInterval = null;
+        
+        function updateActiveViewsCount() {
+          if (window.macroAPI && window.macroAPI.getAntiAfkStatus) {
+            try {
+              // Use setTimeout to make this non-blocking
+              setTimeout(async () => {
+                try {
+                  const status = await window.macroAPI.getAntiAfkStatus();
+                  if (activeViewsSpan && status) {
+                    activeViewsSpan.textContent = status.targetViews || 0;
+                  }
+                } catch (error) {
+                  console.warn('Failed to get Anti-AFK status:', error);
+                  // Don't update UI if there's an error
+                }
+              }, 0);
+            } catch (error) {
+              console.warn('Error in status update:', error);
+            }
+          }
+        }
+        
+        // TEMPORARILY DISABLED: Status update interval to test if this is causing the issue
+        // statusUpdateInterval = setInterval(updateActiveViewsCount, 5000);
+        
+        // Instead, only update when Anti-AFK status changes
+        console.log('Status update interval disabled for testing - will only update on status changes');
+
+        // Listen for Anti-AFK status updates from main process
+        if (window.macroAPI && window.macroAPI.onAntiAfkStatus) {
+          window.macroAPI.onAntiAfkStatus((status) => {
+            antiAfkActive = status.active;
+            updateAntiAfkUI();
+
+            if (status.active && !antiAfkStartTime) {
+              antiAfkStartTime = Date.now();
+              startRuntimeTimer();
+            } else if (!status.active) {
+              antiAfkStartTime = null;
+              stopRuntimeTimer();
+            }
+          });
+        }
+
+        // FIXED: Cleanup function to prevent memory leaks and UI blocking
+        function cleanup() {
+          if (statusUpdateInterval) {
+            clearInterval(statusUpdateInterval);
+            statusUpdateInterval = null;
+          }
+          if (runtimeInterval) {
+            clearInterval(runtimeInterval);
+            runtimeInterval = null;
+          }
+        }
+
+        // Clean up when window is about to close
+        window.addEventListener('beforeunload', cleanup);
+        window.addEventListener('unload', cleanup);
+
+        // DEBUGGING: Add responsiveness test to identify when UI becomes unresponsive
+        let responsivenessCounter = 0;
+        const responsivenessTest = setInterval(() => {
+          responsivenessCounter++;
+          console.log(`✅ UI Responsiveness Test #${responsivenessCounter} - UI is responsive`);
+          
+          // Test if buttons are still clickable
+          if (antiAfkToggle && !antiAfkToggle.disabled) {
+            console.log('🔘 Anti-AFK button is clickable');
+          } else {
+            console.warn('⚠️ Anti-AFK button is disabled or missing');
+          }
+          
+          // Test if sliders are still responsive
+          if (frequencySlider && !frequencySlider.disabled) {
+            console.log('🎚️ Frequency slider is responsive');
+          } else {
+            console.warn('⚠️ Frequency slider is disabled or missing');
+          }
+          
+        }, 3000); // Test every 3 seconds
+
+        // Add the responsiveness test interval to cleanup
+        function cleanup() {
+          if (statusUpdateInterval) {
+            clearInterval(statusUpdateInterval);
+            statusUpdateInterval = null;
+          }
+          if (runtimeInterval) {
+            clearInterval(runtimeInterval);
+            runtimeInterval = null;
+          }
+          if (responsivenessTest) {
+            clearInterval(responsivenessTest);
+          }
+        }
+      });
+    </script>
+  </body>
+</html>

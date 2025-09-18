@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Synchronization Panel</title>
+  <style>
+    :root {
+      --primary: #3EA868;
+      --primary-dark: #00894C;
+      --host-color: #f97316;
+      --player-color: #3b82f6;
+      --selected-color: #3EA868;
+    }
+    
+    body {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: #36454F;
+      color: #333;
+      margin: 0;
+      padding: 30px;
+      min-height: 100vh;
+      box-sizing: border-box;
+      overflow-y: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 25px;
+      font-weight: 550;
+      margin: -2px -22px;
+      color: white;
+      padding: 18px 20px;
+      background: #3a8f87;
+      /*box-shadow: 0 4px 20px rgba(10, 137, 242, 0.3);*/
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+      letter-spacing: 0.5px;
+      border-radius: 1.5rem 1.5rem 0 0;
+    }
+
+    .sync-container {
+      display: flex;
+      flex-direction: column;
+      gap: 25px;
+      width: 450px;
+      padding: 0 20px 30px;
+      background: #02685e;
+      border-radius: 1.5rem;
+      box-shadow: 0 20px 60px 0 rgba(62, 168, 104, 0.15), 0 8px 32px 0 rgba(0, 0, 0, 0.1);
+      border: 2px solid rgba(62, 168, 104, 0.1);
+      backdrop-filter: blur(20px);
+      overflow: visible;
+    }
+
+    .keyboard-sync-section {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      margin-bottom: 20px;
+      margin-top: 20px;
+      padding: 20px;
+      background: linear-gradient(135deg, #4db6ac 0%, #00897b 100%);
+      border-radius: 1rem;
+      border: 1px solid #74dbd1;
+    }
+    
+    .btn-keyboard {
+      padding: 20px;
+      font-size: 14px;
+      font-weight: 550;
+      border-radius: 0.75rem;
+      cursor: pointer;
+      border: none;
+      color: white;
+      background: linear-gradient(135deg, #00695c 0%, #4db6ac 100%);
+      /*box-shadow: 0 8px 25px -5px rgba(62, 168, 104, 0.4);*/
+      transition: all 0.3s ease;
+    }
+    
+    .btn-keyboard:hover {
+      background: linear-gradient(135deg, #41caaf 0%, #00897b 100%);
+      transform: translateY(-2px);
+      /*box-shadow: 0 12px 35px -5px rgba(62, 168, 104, 0.5);*/
+    }
+    
+    .btn-keyboard.active {
+      background: linear-gradient(135deg, #00897b 0%, #41caaf 100%);
+      box-shadow: 0 0 20px rgba(62, 168, 104, 0.6);
+      transform: translateY(-1px);
+    }
+
+    .btn-keyboard.active:hover {
+      background: linear-gradient(135deg, #02a697 0%, #00897b 100%);
+      box-shadow: 0 6px 20px rgba(76, 175, 80, 0.4);
+    }
+    
+    .quick-actions {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-bottom: 20px;
+      padding: 20px;
+      background: linear-gradient(135deg, #4db6ac 0%, #00897b 100%);
+      border-radius: 1rem;
+      border: 1px solid #74dbd1;
+    }
+    
+    .btn-quick {
+      padding: 12px 20px;
+      font-size: 14px;
+      font-weight: 550;
+      border-radius: 0.75rem;
+      cursor: pointer;
+      border: none;
+      color: white;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 4px 15px -3px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-quick:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px -5px rgba(0, 0, 0, 0.3);
+    }
+    
+    .btn-host {
+      background: linear-gradient(135deg, #00695c 0%, #26a69a 100%);
+    }
+    
+    .btn-player {
+      background: linear-gradient(135deg, #00897b 0%, #4db6ac 100%);
+    }
+    
+    .btn-all {
+      background: linear-gradient(135deg, #25a69a 0%, #80cbc4 100%);
+    }
+    
+    .btn-desync {
+      background: linear-gradient(135deg, #4b5563 0%, #9abae5 100%);
+    }
+    
+    .views-container {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      padding: 20px;
+      background: linear-gradient(135deg, #4db6ac 0%, #00897b 100%);
+      border-radius: 1rem;
+      border: 1px solid #74dbd1;
+    }
+    
+    .team-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: linear-gradient(135deg, #00897b 0%, #4db6ac 100%);
+      border-radius: 1rem;
+      padding: 15px;
+      margin-bottom: 5px;
+      border: 1px solid #74dbd1;
+      box-shadow: 0 4px 12px rgba(62, 168, 104, 0.1);
+    }
+    
+    .team-views {
+      display: grid;
+      grid-template-columns: repeat(var(--views-per-row, 4), 1fr);
+      gap: 5px;
+      flex: 1;
+    }
+    
+    .team-action {
+      padding: 5px 10px;
+      background: linear-gradient(135deg, #00897b 0%, #4db6ac 100%);
+      color: white;
+      border: none;
+      border-radius: 0.75rem;
+      cursor: pointer;
+      width: 80px;
+      height: 37px;
+      font-size: 12px;
+      font-weight: 550;
+      transition: all 0.3s ease;
+      box-shadow: 0 5px 15px -3px #02685e;
+    }
+
+    .team-action:hover {
+      transform: translateY(-2px);
+      box-shadow: none;
+    }
+    
+    .team-action.desync {
+      background: linear-gradient(135deg, #4b5563 0%, #9abae5 100%);
+      box-shadow: 0 4px 15px -3px rgba(107, 114, 128, 0.4);
+    }
+
+    .team-action.desync:hover {
+      box-shadow: 0 8px 25px -5px rgba(107, 114, 128, 0.5);
+    }
+    
+    .team-label {
+      min-width: 52px;
+      font-weight: 550;
+      color: white;
+      padding: 0;
+      text-align: center;
+      font-size: 14px;
+    }
+    
+    .view-tile {
+      aspect-ratio: 1;
+      border-radius: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-weight: 550;
+      transition: all 0.3s ease;
+      border: 2px solid transparent;
+      position: relative;
+      width: 30px;
+      height: 35px;
+      margin: 0 auto;
+      font-size: 13px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+    
+    .view-tile.host {
+      background: linear-gradient(135deg, rgb(241 255 254) 0%, rgb(255 255 255 / 5%) 100%);
+      border: 1px solid #74dbd1;
+      color: #00695c;
+    }
+
+    .view-tile.host:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 3px 20px #74dbd1
+    }
+    
+    .view-tile.player {
+      background: linear-gradient(135deg, rgb(241 255 254) 0%, rgb(255 255 255 / 5%) 100%);
+      border: 1px solid #74dbd1;
+      color: #00695c;
+    }
+
+    .view-tile.player:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(59, 130, 246, 0.3);
+    }
+    
+    .view-tile.selected {
+      border-color: var(--selected-color);
+      box-shadow: 0 0 20px rgba(62, 168, 104, 0.5);
+      transform: translateY(-2px);
+    }
+    
+    .view-synced {
+      position: absolute;
+      right: -3px;
+      top: -3px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--selected-color);
+      display: none;
+    }
+    
+    .view-tile.synced .view-synced {
+      display: block;
+    }
+    
+    .action-buttons {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 20px;
+    }
+    
+    .btn {
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 4px;
+      padding: 10px 20px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+    
+    .btn:hover {
+      background-color: var(--secondary);
+    }
+    
+    .btn-secondary {
+      background-color: #333;
+    }
+    
+    .btn-secondary:hover {
+      background-color: #555;
+    }
+    
+    .sync-status {
+      text-align: center;
+      margin-top: 0px;
+      font-size: 14px;
+      color: #7efdf1;
+    }
+    
+    .keyboard-preview {
+      padding: 15px 20px;
+      /*border: 1px solid #74dbd1;*/
+      border-radius: 0.75rem;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(248, 249, 250, 0.9) 100%);
+      color: #02685e;
+      font-size: 14px;
+      flex: 1;
+      min-height: 22px;
+      max-width: 500px;
+      box-shadow: 0 4px 12px rgba(62, 168, 104, 0.1);
+    }
+    
+    .key-pressed {
+      display: inline-block;
+      padding: 6px 12px;
+      margin: 3px;
+      border-radius: 0.5rem;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: white;
+      font-weight: 550;
+      font-size: 12px;
+      box-shadow: 0 2px 8px rgba(62, 168, 104, 0.3);
+    }
+  </style>
+</head>
+<body>
+  <div class="sync-container">
+    <h1>Synchronization Panel</h1>
+    
+    <div class="keyboard-sync-section">
+      <button id="sync-keyboard" class="btn-keyboard">Sync Keyboard</button>
+      <div id="keyboard-preview" class="keyboard-preview">Press Keys...</div>
+    </div>
+    
+    <div class="quick-actions">
+      <button id="sync-hosts" class="btn-quick btn-host">Sync Host</button>
+      <button id="sync-players" class="btn-quick btn-player">Sync Player</button>
+      <button id="sync-all" class="btn-quick btn-all">Sync All</button>
+      <button id="desync-all" class="btn-quick btn-desync">Desync All</button>
+    </div>
+    
+    <div id="views-container" class="views-container">
+      <!-- Teams will be generated here -->
+    </div>
+    
+    <div class="sync-status" id="sync-status">
+      Click on a view to synchronize/desynchronize it
+    </div>
+  </div>
+  
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      let viewsData = { views: [], viewsPerRow: 4 }; // Default value of 4
+      
+      // Function to group views by team (based on rows)
+      function groupViewsByTeam(views) {
+        const teams = {};
+        const viewsPerRow = viewsData.viewsPerRow; // Use dynamic value
+        
+        console.log("Views to group:", views.map(v => ({index: v.index, viewIndex: v.viewIndex, number: v.number})));
+        
+        // Use original order of views as defined in viewsData
+        views.forEach((view) => {
+          // Use index if viewIndex doesn't exist, or number-1 as last resort
+          const viewPosition = typeof view.viewIndex !== 'undefined' ? view.viewIndex : 
+                              (typeof view.index !== 'undefined' ? view.index : view.number - 1);
+          
+          // Determine row number (0, 1, 2, etc.)
+          const rowNumber = Math.floor(viewPosition / viewsPerRow);
+          const teamId = `row_${rowNumber}`;
+          
+          if (!teams[teamId]) {
+            teams[teamId] = [];
+          }
+          
+          teams[teamId].push(view);
+          console.log(`View ${view.number} (index ${viewPosition}) -> Row ${rowNumber + 1}`);
+        });
+        
+        // Sort views in each team for consistent display
+        Object.keys(teams).forEach(teamId => {
+          // Try to sort by viewIndex if available, otherwise by index, otherwise by number
+          teams[teamId].sort((a, b) => {
+            if (typeof a.viewIndex !== 'undefined' && typeof b.viewIndex !== 'undefined') {
+              return a.viewIndex - b.viewIndex;
+            } else if (typeof a.index !== 'undefined' && typeof b.index !== 'undefined') {
+              return a.index - b.index;
+            } else {
+              return a.number - b.number;
+            }
+          });
+          
+          const rowNumber = parseInt(teamId.split('_')[1]) || 0;
+          console.log(`Row ${rowNumber + 1} contains ${teams[teamId].length} views: ${teams[teamId].map(v => v.number).join(', ')}`);
+        });
+        
+        return teams;
+      }
+      
+      // Function to render views grouped by team
+      function renderTeamViews(viewsData) {
+        const container = document.getElementById('views-container');
+        container.innerHTML = '';
+        
+        const teams = groupViewsByTeam(viewsData.views);
+        
+        // Sort teams by row number
+        const sortedTeamIds = Object.keys(teams).sort((a, b) => {
+          const rowA = parseInt(a.split('_')[1]) || 0;
+          const rowB = parseInt(b.split('_')[1]) || 0;
+          return rowA - rowB;
+        });
+        
+        sortedTeamIds.forEach(teamId => {
+          const teamViews = teams[teamId];
+          const rowNumber = parseInt(teamId.split('_')[1]) || 0;
+          
+          const teamRow = document.createElement('div');
+          teamRow.className = 'team-row';
+          
+          // Add team label (rowNumber + 1 to start at Row 1)
+          const teamLabel = document.createElement('div');
+          teamLabel.className = 'team-label';
+          teamLabel.textContent = `Team ${rowNumber + 1}`;
+          teamRow.appendChild(teamLabel);
+          
+          const teamViewsGrid = document.createElement('div');
+          teamViewsGrid.className = 'team-views';
+          
+          // Check if all team members are synchronized
+          const allSynced = teamViews.every(view => view.isSynchronized);
+          
+          // Display views in order of their index
+          teamViews.forEach(view => {
+            const tile = createViewTile(view);
+            teamViewsGrid.appendChild(tile);
+          });
+          
+          const syncTeamButton = document.createElement('button');
+          syncTeamButton.className = `team-action ${allSynced ? 'desync' : ''}`;
+          syncTeamButton.textContent = allSynced ? 'Desync Row' : 'Sync Row';
+          syncTeamButton.dataset.teamId = teamId;
+          syncTeamButton.addEventListener('click', () => {
+            toggleTeamSync(teamId, !allSynced);
+          });
+          
+          teamRow.appendChild(teamViewsGrid);
+          teamRow.appendChild(syncTeamButton);
+          
+          container.appendChild(teamRow);
+        });
+      }
+      
+      // Function to create a view tile
+      function createViewTile(view) {
+        const tile = document.createElement('div');
+        tile.className = `view-tile ${view.type}`;
+        if (view.isSynchronized) {
+          tile.classList.add('synced');
+        }
+        
+        tile.dataset.index = view.index;
+        
+        // Text directly in tile without additional child elements
+        tile.textContent = `${view.type === 'host' ? 'H' : 'P'}${view.number}`;
+        
+        const syncedIndicator = document.createElement('div');
+        syncedIndicator.className = 'view-synced';
+        
+        tile.appendChild(syncedIndicator);
+        
+        tile.addEventListener('click', () => {
+          toggleViewSync(view.index);
+        });
+        
+        return tile;
+      }
+      
+      // Function to synchronize/desynchronize a view immediately
+      function toggleViewSync(index) {
+        // Get current state of the view
+        const view = viewsData.views.find(v => v.index === index);
+        if (!view) return;
+        
+        // If view is already synchronized, desynchronize it
+        // If not, synchronize it
+        if (view.isSynchronized) {
+          // Desynchronize this view (synchronize all other synchronized views)
+          const otherIndices = viewsData.views
+            .filter(v => v.index !== index && v.isSynchronized)
+            .map(v => v.index);
+          
+          if (window.syncAPI) {
+            window.syncAPI.synchronizeViews(otherIndices);
+          }
+        } else {
+          // Synchronize this view with already synchronized views
+          const indicesToSync = [...viewsData.views
+            .filter(v => v.isSynchronized)
+            .map(v => v.index), index];
+          
+          if (window.syncAPI) {
+            window.syncAPI.synchronizeViews(indicesToSync);
+          }
+        }
+        
+        // Update status
+        updateSyncStatus();
+      }
+      
+      // Function to synchronize/desynchronize an entire team
+      function toggleTeamSync(teamId, shouldSync) {
+        const teams = groupViewsByTeam(viewsData.views);
+        const teamViews = teams[teamId] || [];
+        
+        if (teamViews.length === 0) return;
+        
+        const teamIndices = teamViews.map(view => view.index);
+        
+        if (shouldSync) {
+          // Synchronize this team while keeping other synchronized views
+          const currentlySyncedIndices = viewsData.views
+            .filter(view => view.isSynchronized && !teamIndices.includes(view.index))
+            .map(view => view.index);
+          
+          // Merge currently synchronized indices with team indices
+          const allIndicesToSync = [...currentlySyncedIndices, ...teamIndices];
+          
+          if (window.syncAPI) {
+            window.syncAPI.synchronizeViews(allIndicesToSync);
+          }
+        } else {
+          // Desynchronize only this team
+          // Keep all other synchronized views as they are
+          const otherSyncedIndices = viewsData.views
+            .filter(view => !teamIndices.includes(view.index) && view.isSynchronized)
+            .map(view => view.index);
+          
+          if (window.syncAPI) {
+            window.syncAPI.synchronizeViews(otherSyncedIndices);
+          }
+        }
+      }
+      
+      // Update synchronization status
+      function updateSyncStatus() {
+        const syncedCount = viewsData.views.filter(view => view.isSynchronized).length;
+        const statusEl = document.getElementById('sync-status');
+        
+        if (syncedCount === 0) {
+          statusEl.textContent = 'No synchronized views';
+        } else {
+          statusEl.textContent = `${syncedCount} view(s) synchronized`;
+        }
+      }
+      
+      // Variables for synchronized keyboard mode
+      let keyboardSyncActive = false;
+      let activeKeys = new Set();
+      
+      // Function to synchronize a specific type (host, player, all)
+      function syncByType(type) {
+        let indicesToSync = [];
+        
+        if (type === 'host') {
+          indicesToSync = viewsData.views
+            .filter(view => view.type === 'host')
+            .map(view => view.index);
+        } else if (type === 'player') {
+          indicesToSync = viewsData.views
+            .filter(view => view.type === 'player')
+            .map(view => view.index);
+        } else if (type === 'all') {
+          indicesToSync = viewsData.views
+            .map(view => view.index);
+        } else if (type === 'none') {
+          indicesToSync = []; // Desynchronize all
+        }
+        
+        if (window.syncAPI && type !== 'none') {
+          window.syncAPI.synchronizeViews(indicesToSync);
+        } else if (window.syncAPI && type === 'none') {
+          window.syncAPI.synchronizeViews([]);
+        }
+      }
+      
+      // Keyboard event handler to capture keys
+      function handleKeyDown(event) {
+        if (!keyboardSyncActive) return;
+        
+        // Ignore repeated events to avoid duplicates
+        if (event.repeat) return;
+        
+        // Get key name
+        const key = event.key;
+        
+        // Add to active keys set
+        activeKeys.add(key);
+        
+        // Update key preview
+        updateKeyboardPreview();
+        
+        // Send event to synchronized views via API
+        if (window.syncAPI) {
+          // Send all keys the same way, without special processing
+          window.syncAPI.sendKeyboardEvent({
+            type: 'keydown',
+            key: key
+          });
+        }
+        
+        // Prevent default behavior except for Escape
+        if (!event.target.matches('input, textarea') && key !== 'Escape') {
+          event.preventDefault();
+        }
+      }
+      
+      function handleKeyUp(event) {
+        if (!keyboardSyncActive) return;
+        
+        // Get key name
+        const key = event.key;
+        
+        console.log('Keyup received for:', key);
+        
+        // Remove from active keys set
+        activeKeys.delete(key);
+        
+        // If Shift is released, check if there are active movement keys
+        // and release them as well to avoid them getting stuck
+        if (key === 'Shift') {
+          // These keys are often used with Shift for running
+          const movementKeys = ['z', 'q', 's', 'd', 'Z', 'Q', 'S', 'D', 'w', 'a', 'W', 'A'];
+          
+          movementKeys.forEach(moveKey => {
+            if (activeKeys.has(moveKey)) {
+              console.log('Forced release of movement key:', moveKey);
+              activeKeys.delete(moveKey);
+              
+              // Send keyup event for this key
+              if (window.syncAPI) {
+                window.syncAPI.sendKeyboardEvent({
+                  type: 'keyup',
+                  key: moveKey
+                });
+              }
+            }
+          });
+        }
+        
+        // Update key preview
+        updateKeyboardPreview();
+        
+        // Send event to synchronized views via API
+        if (window.syncAPI) {
+          // Send all keys the same way, without special processing
+          window.syncAPI.sendKeyboardEvent({
+            type: 'keyup',
+            key: key
+          });
+        }
+        
+        // Prevent default behavior except for Escape
+        if (!event.target.matches('input, textarea') && key !== 'Escape') {
+          event.preventDefault();
+        }
+      }
+      
+      // Update visual preview of active keys
+      function updateKeyboardPreview() {
+        const previewEl = document.getElementById('keyboard-preview');
+        
+        if (activeKeys.size === 0) {
+          previewEl.textContent = 'Press Keys...';
+        } else {
+          previewEl.innerHTML = '';
+          
+          // Create an element for each active key
+          activeKeys.forEach(key => {
+            const keyElement = document.createElement('span');
+            keyElement.className = 'key-pressed';
+            keyElement.textContent = key === ' ' ? 'Space' : key;
+            previewEl.appendChild(keyElement);
+          });
+        }
+      }
+      
+      // Function to toggle keyboard synchronization mode
+      function toggleKeyboardSync() {
+        keyboardSyncActive = !keyboardSyncActive;
+        
+        const keyboardButton = document.getElementById('sync-keyboard');
+        const previewEl = document.getElementById('keyboard-preview');
+        
+        if (keyboardSyncActive) {
+          // Enable keyboard synchronization
+          keyboardButton.classList.add('active');
+          keyboardButton.textContent = 'Keyboard Active';
+          previewEl.textContent = 'Press Keys...';
+          
+          // Add event listeners to document
+          document.addEventListener('keydown', handleKeyDown);
+          document.addEventListener('keyup', handleKeyUp);
+        } else {
+          // Disable keyboard synchronization
+          keyboardButton.classList.remove('active');
+          keyboardButton.textContent = 'Sync Keyboard';
+          previewEl.textContent = 'Press Keys...';
+          
+          // Remove event listeners
+          document.removeEventListener('keydown', handleKeyDown);
+          document.removeEventListener('keyup', handleKeyUp);
+          
+          // Release all active keys
+          if (activeKeys.size > 0) {
+            if (window.syncAPI) {
+              activeKeys.forEach(key => {
+                window.syncAPI.sendKeyboardEvent({
+                  type: 'keyup',
+                  key: key
+                });
+              });
+            }
+            activeKeys.clear();
+          }
+        }
+      }
+      
+      // Handlers for quick synchronization buttons
+      document.getElementById('sync-hosts').addEventListener('click', () => {
+        syncByType('host');
+      });
+      
+      document.getElementById('sync-players').addEventListener('click', () => {
+        syncByType('player');
+      });
+      
+      document.getElementById('sync-all').addEventListener('click', () => {
+        syncByType('all');
+      });
+      
+      document.getElementById('desync-all').addEventListener('click', () => {
+        syncByType('none');
+      });
+      
+      // Handler for keyboard synchronization button
+      document.getElementById('sync-keyboard').addEventListener('click', toggleKeyboardSync);
+      
+      // Listen for view updates
+      if (window.syncAPI) {
+        window.syncAPI.onViewsUpdate(data => {
+          viewsData = data;
+          // Update CSS variable for number of views per row
+          document.documentElement.style.setProperty('--views-per-row', data.viewsPerRow || 4);
+          renderTeamViews(viewsData);
+          updateSyncStatus();
+        });
+        
+        // Request initial view state
+        window.syncAPI.requestViewsState();
+      }
+    });
+  </script>
+</body>
+</html> 

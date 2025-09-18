@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; font-src 'self' https://cdnjs.cloudflare.com; img-src 'self' data:; connect-src 'self';" />
+    <title>Setup Lobby</title>
+    <link rel="stylesheet" href="css/selection.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <style>
+      :root {
+        --primary: #3EA868;
+        --primary-dark: #00894C;
+        --dark: #ffffff;
+        --light: #000000;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: #36454F;
+        color: #333;
+        margin: 0;
+        padding: 30px;
+        height: 100vh;
+        box-sizing: border-box;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .container {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        max-width: 450px;
+        width: 100%;
+        max-height: calc(100vh - 50px);
+        min-height: 550px;
+        padding: 0 20px 30px;
+        background: #02685e;
+        border-radius: 1.5rem;
+        box-shadow: 0 20px 60px 0 rgba(62, 168, 104, 0.15), 0 8px 32px 0 rgba(0, 0, 0, 0.1);
+        border: 2px solid rgba(62, 168, 104, 0.1);
+        backdrop-filter: blur(20px);
+      }
+
+      h1 {
+        text-align: center;
+        font-size: 25px;
+        font-weight: 550;
+        margin: -2px -22px;
+        color: white;
+        padding: 18px 20px;
+        background: #3a8f87;
+        /*box-shadow: 0 4px 20px rgba(10, 137, 242, 0.3);*/
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+        letter-spacing: 0.5px;
+        border-radius: 1.5rem 1.5rem 0 0;
+      }
+
+      .config-form {
+        display: flex;
+        flex-direction: column;
+        gap: 2rem;
+        padding: 1rem 0;
+      }
+
+      .form-group {
+        width: 310px;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        align-items: center;
+        margin: 0 auto
+      }
+
+      .form-group-inline {
+        flex-direction: row;
+        align-items: center;
+        gap: 1rem;
+      }
+
+      label {
+        font-size: 1.1rem;
+        font-weight: 550;
+        color: white;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      label[for="view-count"] {
+        white-space: nowrap;
+      }
+
+      .form-control {
+        background-color: #fff;
+        border: 2px solid #eee;
+        border-radius: 0.5rem;
+        padding: 0.75rem 1rem;
+        color: #000;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 8px -1px rgba(0,0,0,0.2);
+      }
+
+      .form-control:hover,
+      .form-control:focus {
+        border-color: var(--primary);
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(62,168,104,0.15);
+      }
+
+      select.form-control {
+        appearance: none;
+        background-image: none;
+        padding-right: 1rem;
+      }
+
+      input[type="range"] {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 100%;
+        height: 4px;
+        background: #eee;
+        border-radius: 2px;
+        outline: none;
+        margin: 0 0 10px;
+      }
+
+      input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: transparent;
+        cursor: pointer;
+        box-shadow: none;
+      }
+
+      input[type="range"]::-moz-range-thumb {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: transparent;
+        cursor: pointer;
+        border: none;
+      }
+
+      input[type="range"]::-webkit-slider-thumb:hover {
+        background: transparent;
+      }
+
+      .range-wrapper {
+        position: relative;
+        flex: 1;
+        margin-top: 1px;
+      }
+      .range-value-point {
+        position: absolute;
+        top: 50%;
+        left: 0;
+        transform: translate(-50%, -50%);
+        background: linear-gradient(135deg, #00897b 0%, #4db6ac 100%);
+        color: #fff;
+        border-radius: 50%;
+        width: 28px;
+        height: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        font-weight: bold;
+        pointer-events: none;
+        z-index: 2;
+        box-shadow: 0 2px 8px rgba(62,168,104,0.15);
+        transition: left 0.2s;
+      }
+
+      .btn-start {
+        padding: 1rem 1.2rem;
+        font-size: 1.2rem;
+        font-weight: 550;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        /*box-shadow: 0 8px 25px -5px rgba(62,168,104,0.4);*/
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        margin-top: 1.5rem;
+        background: #3a8f87;
+        color: #fff;
+        border: none;
+        border-radius: 0.75rem;
+        position: relative;
+        overflow: hidden;
+        width: 100%;
+      }
+
+      .btn-start::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+        transition: left 0.5s;
+      }
+
+      .btn-start:hover::before {
+        left: 100%;
+      }
+
+      .btn-start:hover {
+        background: linear-gradient(135deg, #41caaf 0%, #00897b 100%);
+        transform: translateY(-3px);
+        box-shadow: 0 12px 35px -5px #00897b ;
+      }
+
+      .btn-start:active {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 20px -5px rgba(62,168,104,0.4);
+      }
+
+      .mode-cards {
+        display: flex;
+        gap: 2rem;
+        justify-content: center;
+        align-items: center;
+        margin: 0 auto;
+        width: 100%;
+      }
+
+      .mode-card {
+        flex: 1;
+        background: #fff;
+        border: 1px solid #3EA868;
+        border-radius: 1rem;
+        padding: 1rem 6rem;
+        transition: box-shadow 0.3s, background 0.3s;
+        text-align: center;
+        color: #000;
+        max-width: 340px;
+        min-width: 260px;
+        box-shadow: 0 4px 24px 0 rgba(62,168,104,0.10);
+        font-size: 1.15rem;
+      }
+
+      .mode-icon {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        color: #4db6ac;
+      }
+
+      .mode-title {
+        font-weight: bold;
+        margin-bottom: 0.5rem;
+        color: white;
+        font-size: 1.5rem;
+        letter-spacing: 0.5px;
+      }
+
+      .mode-description {
+        font-size: 0.9rem;
+        opacity: 0.8;
+        color: #000;
+      }
+
+      .title-image {
+        text-align: center;
+        margin: 25px 0 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        animation: fadeInUp 0.8s ease-out;
+      }
+
+      .header-image {
+        max-width: 320px;
+        max-height: 200px;
+        width: 320px;
+        height: 200px;
+        transition: all 0.3s ease;
+      }
+
+      .header-image:hover {
+        transform: scale(1.05);
+      }
+
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bg-grid"></div>
+    <div class="bg-glow"></div>
+
+    <div class="container">
+      <h1>Choose Browser Displays</h1>
+      
+      <!-- Visual image for browser displays -->
+      <div class="title-image">
+        <img src="../source/multiplayer_logo.jpg" alt="Browser Displays" class="header-image">
+      </div>
+
+      <div class="config-form">
+        <div class="form-group">
+          <label for="game-mode">
+          <div class="mode-cards" style="justify-content: center;">
+            <div class="mode-card" data-mode="multiplayer" style="max-width: 320px; display: contents;">
+              <div class="mode-title">Multiplayer 6</div>
+            </div>
+          </div>
+          <select id="game-mode" class="form-control" style="display: none">
+            <option value="multiplayer">Multiplayer (5 views per row)</option>
+          </select>
+        </div>
+
+        <div class="form-group form-group-inline">
+          <label for="view-count">Number of Views:</label>
+          <div class="range-wrapper">
+            <input
+              type="range"
+              id="view-count"
+              min="1"
+              max="98"
+              value="10"
+            />
+            <div id="view-count-point" class="range-value-point">10</div>
+          </div>
+        </div>
+
+        <div class="form-group" style="display: flex; gap: 1rem">
+          <button id="start-button" class="btn-start">
+            <i class="fas fa-play-circle"></i> Start Session
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/selection.js"></script>
+    <script>
+      // Script for game mode cards
+      const modeCards = document.querySelectorAll(".mode-card");
+      const gameModeSelect = document.getElementById("game-mode");
+      const viewCountInput = document.getElementById("view-count");
+      const viewCountPoint = document.getElementById("view-count-point");
+
+      // Default values for main settings
+      const mainDefaultSettings = {
+        gameMode: "multiplayer",
+        viewCount: 10,
+      };
+
+      // Function to save all settings
+      function saveAllSettings() {
+        try {
+          const allSettings = {
+            gameMode: gameModeSelect.value,
+            viewCount: parseInt(viewCountInput.value),
+          };
+          localStorage.setItem("userSettings", JSON.stringify(allSettings));
+          console.log("All settings saved:", allSettings);
+        } catch (error) {
+          console.error("Error saving settings:", error);
+        }
+      }
+
+      // Load saved settings on startup
+      function loadSavedSettings() {
+        try {
+          const savedSettings = localStorage.getItem("userSettings");
+          if (savedSettings) {
+            const settings = JSON.parse(savedSettings);
+
+            // Apply saved game mode
+            if (settings.gameMode) {
+              gameModeSelect.value = settings.gameMode;
+              // Update active card
+              modeCards.forEach((card) => {
+                card.classList.remove("active");
+                if (card.dataset.mode === settings.gameMode) {
+                  card.classList.add("active");
+                }
+              });
+            }
+
+            // Apply saved view count
+            if (settings.viewCount) {
+              viewCountInput.value = settings.viewCount;
+              viewCountPoint.textContent = settings.viewCount;
+            }
+
+            return settings;
+          }
+        } catch (error) {
+          console.error("Error loading settings:", error);
+        }
+        return {
+          gameMode: "multiplayer",
+          viewCount: 10,
+        };
+      }
+
+      // Set initial active card (after loading settings)
+      document
+        .querySelector(`.mode-card[data-mode="${gameModeSelect.value}"]`)
+        .classList.add("active");
+
+      // Add event handlers for cards
+      modeCards.forEach((card) => {
+        card.addEventListener("click", () => {
+          // Remove active class from all cards
+          modeCards.forEach((c) => c.classList.remove("active"));
+          // Add active class to clicked card
+          card.classList.add("active");
+          // Update select value
+          gameModeSelect.value = card.dataset.mode;
+          // Save settings
+          saveAllSettings();
+        });
+      });
+
+      // Update view count display and move the green point
+      function updateViewCountPoint() {
+        const min = parseInt(viewCountInput.min);
+        const max = parseInt(viewCountInput.max);
+        const val = parseInt(viewCountInput.value);
+        const percent = (val - min) / (max - min);
+        // Calculate left position in percent, offset for thumb width
+        const sliderWidth = viewCountInput.offsetWidth;
+        const thumbWidth = 28; // match .range-value-point width
+        const left = percent * (sliderWidth - thumbWidth) + thumbWidth / 2;
+        viewCountPoint.style.left = `${left}px`;
+        viewCountPoint.textContent = val;
+      }
+      viewCountInput.addEventListener("input", () => {
+        updateViewCountPoint();
+        // Save settings after a short delay
+        clearTimeout(window.saveTimeout);
+        window.saveTimeout = setTimeout(() => {
+          saveAllSettings();
+        }, 500);
+      });
+      // Initial position
+      updateViewCountPoint();
+
+      // Initialize settings with saved values or defaults
+      window.bitrateSettings = loadSavedSettings();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self';" />
+    <style>
+      body,
+      html {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow-y: auto;
+        background: linear-gradient(135deg, rgb(1, 87, 76) 0%, rgb(2, 140, 127) 100%);
+        color: white;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+
+      #app {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .control-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: linear-gradient(135deg, #00897b 0%, #4db6ac 100%);
+        height: 50px;
+        color: white;
+        padding: 0 15px;
+        user-select: none;
+        box-shadow: 0 4px 20px rgba(62, 168, 104, 0.3);
+        z-index: 1000;
+        position: relative;
+        border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .title-section {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .title-logo {
+        width: 32px;
+        height: 32px;
+        border-radius: 6px;
+        object-fit: cover;
+        transition: all 0.3s ease;
+      }
+
+      .title-logo:hover {
+        transform: scale(1.1);
+      }
+
+      .title {
+        font-weight: 550;
+        font-size: 20px;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+        letter-spacing: 0.5px;
+      }
+
+      #macro-container {
+        display: flex;
+        gap: 8px;
+        margin-top: 2px;
+        align-items: center;
+      }
+
+      .macro-btn {
+        background: linear-gradient(135deg, #019788 0%, #016c60 100%);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: white;
+        padding: 6px 12px;
+        font-size: 15px;
+        font-weight: 550;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        backdrop-filter: blur(10px);
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+      }
+
+      .macro-btn:hover {
+        background: linear-gradient(135deg, #016c60 0%, #019788 100%);
+        border-color: rgba(255, 255, 255, 0.4);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      }
+
+      .macro-btn.active {
+        background: #00af9d;
+        border-color: rgba(255, 255, 255, 0.3);
+        box-shadow: 0 0 15px rgba(62, 168, 104, 0.5);
+        transform: translateY(-1px);
+      }
+
+      .panel-btn {
+        background: linear-gradient(135deg, #019788 0%, #016c60 100%);
+        border: none;
+        color: white;
+        padding: 6px 12px;
+        font-size: 15px;
+        font-weight: 550;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        backdrop-filter: blur(10px);
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+      }
+
+      .panel-btn:hover {
+        background: linear-gradient(135deg, #016c60 0%, #019788 100%);
+        border-color: rgba(255, 255, 255, 0.3);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      }
+
+      /* Scroll container styles from main.html */
+      #scroll-container {
+        flex: 1;
+        overflow: auto;
+        position: relative;
+        /* Hide native scrollbar but keep functionality */
+        scrollbar-width: none;
+        /* Firefox */
+        -ms-overflow-style: none;
+        /* IE/Edge */
+        z-index: 10;
+      }
+
+      #scroll-container::-webkit-scrollbar {
+        display: none;
+        /* Chrome, Safari, Opera */
+      }
+
+      #content-size-controller {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 1px;
+        pointer-events: none;
+      }
+
+      /* Style for scroll indicators */
+      .scroll-indicator {
+        position: fixed;
+        right: 10px;
+        width: 8px;
+        border-radius: 4px;
+        z-index: 900;
+        transition: opacity 0.3s;
+      }
+
+      .scroll-thumb {
+        background: linear-gradient(135deg, #3EA868 0%, #00894C 100%);
+        position: fixed;
+        right: 10px;
+        width: 10px;
+        border-radius: 5px;
+        cursor: pointer;
+        z-index: 900;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 8px rgba(62, 168, 104, 0.4);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .scroll-thumb:hover {
+        background: linear-gradient(135deg, #00894C 0%, #3EA868 100%);
+        width: 12px;
+        box-shadow: 0 4px 15px rgba(62, 168, 104, 0.6);
+      }
+    </style>
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        console.log("DOM loaded, initializing control bar and scroll system");
+
+        // Check if APIs are available
+        if (!window.electronAPI) {
+          console.error("Error: window.electronAPI is not available!");
+          alert("Communication error with application");
+          return;
+        }
+
+        if (!window.macroAPI) {
+          console.error("Error: window.macroAPI is not available!");
+          alert("Macro API communication error");
+          return;
+        }
+
+        console.log("APIs detected:", {
+          electronAPI: Object.keys(window.electronAPI),
+          macroAPI: Object.keys(window.macroAPI)
+        });
+
+        // Initialize scroll system (from main.html)
+        initializeScrollSystem();
+
+        // Initialize control bar functionality
+        initializeControlBar();
+      });
+
+      function initializeScrollSystem() {
+        const scrollContainer = document.getElementById("scroll-container");
+        const contentController = document.getElementById("content-size-controller");
+        const scrollThumb = document.querySelector(".scroll-thumb");
+
+        // Check that elements exist
+        if (!scrollContainer || !contentController || !scrollThumb) {
+          console.error("Error: Missing scroll DOM elements!");
+          return;
+        }
+
+        // Variables for scroll management
+        let isScrolling = false;
+        let scrollTimeout = null;
+        let isDraggingThumb = false;
+        let lastY = 0;
+
+        // Handler for scroll events
+        scrollContainer.addEventListener("scroll", (event) => {
+          console.log("Scroll event detected:", scrollContainer.scrollTop);
+
+          const scrollPos = {
+            x: scrollContainer.scrollLeft,
+            y: scrollContainer.scrollTop,
+          };
+
+          // Send scroll position to main process
+          window.electronAPI.sendScrollPosition(scrollPos);
+
+          // Update thumb position
+          updateScrollThumbPosition();
+
+          // Indicate that we're scrolling
+          isScrolling = true;
+
+          // Clear previous timeout if it exists
+          if (scrollTimeout) {
+            clearTimeout(scrollTimeout);
+          }
+
+          // After 200ms without scrolling, consider scrolling finished
+          scrollTimeout = setTimeout(() => {
+            isScrolling = false;
+            console.log("Scrolling finished");
+          }, 200);
+        });
+
+        // Listen for mouse wheel events on entire document
+        document.addEventListener("wheel", (event) => {
+          if (scrollContainer.contains(event.target)) {
+            // Let default scroll behavior
+            return;
+          }
+
+          // Prevent default behavior for elements outside container
+          event.preventDefault();
+
+          // Send event to main process
+          window.electronAPI.sendWheelScroll({
+            x: event.deltaX,
+            y: event.deltaY,
+          });
+        });
+
+        // Keyboard scroll handlers
+        document.addEventListener("keydown", (event) => {
+          let scrollData = null;
+
+          switch (event.key) {
+            case "ArrowDown":
+            case "PageDown":
+              scrollData = { key: event.key, amount: 50 };
+              break;
+            case "ArrowUp":
+            case "PageUp":
+              scrollData = { key: event.key, amount: 50 };
+              break;
+            case "Home":
+              scrollData = { key: event.key, amount: 0 };
+              break;
+            case "End":
+              scrollData = { key: event.key, amount: 0 };
+              break;
+          }
+
+          if (scrollData) {
+            event.preventDefault();
+            window.electronAPI.sendKeyboardScroll(scrollData);
+          }
+        });
+
+        // Function to update scroll thumb position
+        function updateScrollThumbPosition() {
+          const scrollHeight = scrollContainer.scrollHeight;
+          const clientHeight = scrollContainer.clientHeight;
+          const scrollTop = scrollContainer.scrollTop;
+
+          if (scrollHeight <= clientHeight) {
+            scrollThumb.style.display = "none";
+            return;
+          }
+
+          scrollThumb.style.display = "block";
+
+          const thumbHeight = Math.max(
+            (clientHeight / scrollHeight) * clientHeight,
+            20
+          );
+          const thumbTop =
+            (scrollTop / (scrollHeight - clientHeight)) *
+            (clientHeight - thumbHeight);
+
+          scrollThumb.style.height = thumbHeight + "px";
+          scrollThumb.style.top = thumbTop + "px";
+        }
+
+        // Mouse events for scroll thumb
+        scrollThumb.addEventListener("mousedown", (event) => {
+          isDraggingThumb = true;
+          lastY = event.clientY;
+          event.preventDefault();
+        });
+
+        document.addEventListener("mousemove", (event) => {
+          if (!isDraggingThumb) return;
+
+          const deltaY = event.clientY - lastY;
+          const scrollHeight = scrollContainer.scrollHeight;
+          const clientHeight = scrollContainer.clientHeight;
+          const scrollRatio = deltaY / (clientHeight - 20);
+
+          scrollContainer.scrollTop += scrollRatio * (scrollHeight - clientHeight);
+          lastY = event.clientY;
+        });
+
+        document.addEventListener("mouseup", () => {
+          isDraggingThumb = false;
+        });
+
+        // Listen for container size updates from main process
+        window.electronAPI.onSetContainerSize((size) => {
+          console.log("Container size update received:", size);
+          contentController.style.height = size.height + "px";
+          updateScrollThumbPosition();
+        });
+
+        // Initial thumb position update
+        updateScrollThumbPosition();
+
+        // Listen for keyboard events for synchronized views
+        document.addEventListener("keydown", (event) => {
+          // Only handle specific keys for synchronization
+          const syncKeys = [
+            "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"
+          ];
+
+          if (syncKeys.includes(event.key)) {
+            window.electronAPI.sendKeyboardEvent({
+              type: "keydown",
+              key: event.key,
+              code: event.code,
+              keyCode: event.keyCode,
+              shiftKey: event.shiftKey,
+              ctrlKey: event.ctrlKey,
+              altKey: event.altKey
+            });
+          }
+        });
+
+        document.addEventListener("keyup", (event) => {
+          // Only handle specific keys for synchronization
+          const syncKeys = [
+            "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"
+          ];
+
+          if (syncKeys.includes(event.key)) {
+            window.electronAPI.sendKeyboardEvent({
+              type: "keyup",
+              key: event.key,
+              code: event.code,
+              keyCode: event.keyCode,
+              shiftKey: event.shiftKey,
+              ctrlKey: event.ctrlKey,
+              altKey: event.altKey
+            });
+          }
+        });
+      }
+
+      function initializeControlBar() {
+        // Get the game mode from URL parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        const gameMode = urlParams.get("mode") || "multiplayer";
+
+
+
+        // Update the title based on the mode
+        document.getElementById("mode-title").textContent =
+          gameMode === "cdl" ? "CDL Controls" : "Multiplayer Controls";
+
+        const macroContainer = document.getElementById("macro-container");
+
+        // Reload all browsers button
+        const reloadBtn = document.createElement("button");
+        reloadBtn.className = "panel-btn";
+        reloadBtn.textContent = "Reload All";
+        reloadBtn.title = "Reload All";
+        
+        reloadBtn.addEventListener("click", () => {
+          window.electronAPI.reloadAllViews();
+        });
+        macroContainer.appendChild(reloadBtn);
+
+
+
+        // Add a button to open the macro panel
+        const macroPanelBtn = document.createElement("button");
+        macroPanelBtn.className = "panel-btn";
+        macroPanelBtn.textContent = "Macro Panel";
+        macroPanelBtn.title = "Open the macro panel";
+
+        macroPanelBtn.addEventListener("click", () => {
+          window.macroAPI.openMacroPanel(gameMode);
+        });
+
+        macroContainer.appendChild(macroPanelBtn);
+
+        // Add a button to open the sync panel
+        const syncPanelBtn = document.createElement("button");
+        syncPanelBtn.className = "panel-btn";
+        syncPanelBtn.textContent = "Sync Panel";
+        syncPanelBtn.title = "Open the sync panel";
+
+        syncPanelBtn.addEventListener("click", () => {
+          window.macroAPI.openSyncPanel();
+        });
+
+        macroContainer.appendChild(syncPanelBtn);
+
+        // Add a button to open the settings
+        const settingsBtn = document.createElement("button");
+        settingsBtn.className = "panel-btn";
+        settingsBtn.textContent = "Settings";
+        settingsBtn.title = "Open server settings";
+
+        settingsBtn.addEventListener("click", () => {
+          window.macroAPI.openSettings();
+        });
+
+        macroContainer.appendChild(settingsBtn);
+
+
+      }
+    </script>
+  </head>
+  <body>
+    <div id="app">
+      <div class="control-bar">
+        <div class="title-section">
+          <img src="../source/multiplayer_logo.jpg" alt="Multiplayer Logo" class="title-logo">
+          <div id="mode-title" class="title">Multiplayer Controls</div>
+        </div>
+        <div id="macro-container"></div>
+      </div>
+
+      <div id="scroll-container">
+        <div id="content-size-controller"></div>
+      </div>
+
+      <!-- Custom scroll indicator -->
+      <div class="scroll-indicator scroll-thumb"></div>
+    </div>
+  </body>
+</html>
